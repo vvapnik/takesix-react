@@ -102,6 +102,41 @@ describe('menu', () => {
     expect(download).toHaveBeenLastCalledWith({ name: 'shop-system.html', mimeType: 'text/html', text: '<!doctype html><p>page</p>' })
   })
 
+  it('copies a read-only view link with the document and the screen on view', async () => {
+    const user = userEvent.setup()
+    render(<TakeSix document={doc} view={{ in: 'api' }} menu={{ viewerUrl: 'https://example.test/view/' }} />)
+    await user.click(screen.getByRole('button', { name: 'TakeSix menu' }))
+    const item = screen.getByRole('menuitem', { name: 'Copy view link' })
+    await waitFor(() => expect(item).toHaveAttribute('aria-disabled', 'false'))
+    await user.click(item)
+    expect(item).toHaveTextContent('View link copied')
+    const link = new URL(await navigator.clipboard.readText())
+    expect(link.origin + link.pathname).toBe('https://example.test/view/')
+    expect(new URLSearchParams(link.hash.slice(1)).get('in')).toBe('api')
+    expect(await readDocumentFromHash(link.hash)).toEqual(doc)
+  })
+
+  it('links to the TakeSix view page by default', async () => {
+    const user = userEvent.setup()
+    render(<TakeSix document={doc} menu />)
+    await user.click(screen.getByRole('button', { name: 'TakeSix menu' }))
+    const item = screen.getByRole('menuitem', { name: 'Copy view link' })
+    await waitFor(() => expect(item).toHaveAttribute('aria-disabled', 'false'))
+    await user.click(item)
+    expect(await navigator.clipboard.readText()).toMatch(/^https:\/\/takesix\.vapnik\.de\/view\/#takesix=[A-Za-z0-9_-]+$/)
+  })
+
+  it('shows an error instead of copying a view link that is too big', async () => {
+    const user = userEvent.setup()
+    render(<TakeSix document={bigDocument()} menu />)
+    await user.click(screen.getByRole('button', { name: 'TakeSix menu' }))
+    const item = screen.getByRole('menuitem', { name: 'Copy view link' })
+    await waitFor(() => expect(item).toHaveAttribute('aria-disabled', 'false'))
+    await user.click(item)
+    expect(screen.getByRole('alert')).toHaveTextContent('too big')
+    expect(item).toHaveTextContent('Copy view link')
+  })
+
   it('closes on Escape', async () => {
     const user = userEvent.setup()
     render(<TakeSix document={doc} menu />)

@@ -7,6 +7,9 @@ import { serializeDocument, type TakeSixDocument } from '@takesix/core'
 /** The online editor that "Open in editor" links to. */
 export const DEFAULT_EDITOR_URL = 'https://takesix.vapnik.de/editor/'
 
+/** The read-only view page that "Copy view link" links to. */
+export const DEFAULT_VIEWER_URL = 'https://takesix.vapnik.de/view/'
+
 /** Fragment key the document is stored under. */
 export const HASH_KEY = 'takesix'
 

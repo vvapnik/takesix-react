@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.0](https://github.com/vvapnik/takesix-react/compare/v1.3.0...v1.4.0) (2026-12-05)
+
+
+### Features
+
+* **viewer:** copy a read-only view link from the menu ([6c8c555](https://github.com/vvapnik/takesix-react/commit/6c8c555177ce61b241104e751ff785716a0c7a57))
+* **viewer:** copy a read-only view link from the menu ([89cbbed](https://github.com/vvapnik/takesix-react/commit/89cbbed46c10309811e77f792fc6abbf0cd54402))
+
 ## [1.3.0](https://github.com/vvapnik/takesix-react/compare/v1.2.0...v1.3.0) (2026-11-22)
 
 

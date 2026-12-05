@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { serializeDocument, type TakeSixDocument } from '@takesix/core'
+import { serializeDocument, type TakeSixDocument, type ViewAddress } from '@takesix/core'
 import { LogoIcon } from '../Icons/index.js'
-import { createEditorLink, DEFAULT_EDITOR_URL } from '../../utils/share.js'
+import { copyText, screenLink } from '../../utils/address.js'
+import { createEditorLink, DEFAULT_EDITOR_URL, DEFAULT_VIEWER_URL } from '../../utils/share.js'
 import styles from './Menu.module.css'
 
 /** A file the menu wants saved. */
@@ -15,6 +16,11 @@ export interface MenuFile {
 export interface MenuOptions {
   /** Editor that "Open in editor" links to. Default: the TakeSix online editor. */
   editorUrl?: string
+  /**
+   * Read-only view page that "Copy view link" links to, with the diagram in the
+   * URL fragment. Default: the TakeSix view page.
+   */
+  viewerUrl?: string
   /**
    * The page to save with "Save as HTML", as a whole HTML document. Without it
    * only JSON can be saved: the component alone cannot build a standalone page.
@@ -55,10 +61,12 @@ export interface MenuJourneys {
   onCreate?: () => void
 }
 
-/** Round logo button in the bottom-left corner with a small menu: journeys, editor, save, version. */
-export function Menu({ document: doc, options, onCopyLink, journeys }: {
+/** Round logo button in the bottom-left corner with a small menu: journeys, editor, links, save, version. */
+export function Menu({ document: doc, options, view = null, onCopyLink, journeys }: {
   document: TakeSixDocument
   options: MenuOptions
+  /** The screen on view: the view link opens it. */
+  view?: ViewAddress
   /** Copies a link to the screen on view; resolves to whether it worked. */
   onCopyLink?: () => Promise<boolean>
   journeys?: MenuJourneys
@@ -66,12 +74,15 @@ export function Menu({ document: doc, options, onCopyLink, journeys }: {
   const [open, setOpen] = useState(false)
   // Feedback of "Copy link to this screen"
   const [copied, setCopied] = useState<boolean | null>(null)
+  // Feedback of "Copy view link"
+  const [viewCopied, setViewCopied] = useState<boolean | null>(null)
   // undefined while the link is being packed, null when the diagram is too big
   const [link, setLink] = useState<string | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const menuId = useId()
   const editorUrl = options.editorUrl ?? DEFAULT_EDITOR_URL
+  const viewerUrl = options.viewerUrl ?? DEFAULT_VIEWER_URL
 
   // Pack the link when the menu opens, so the click is a plain link click
   // (async work between click and window.open would trip popup blockers)
@@ -105,6 +116,15 @@ export function Menu({ document: doc, options, onCopyLink, journeys }: {
     setOpen(o => !o)
     setError(null)
     setCopied(null)
+    setViewCopied(null)
+  }
+
+  // The view link holds the same packed document as the editor link
+  async function copyViewLink() {
+    if (link === undefined) return
+    if (link === null) { setError(TOO_BIG_MESSAGE); return }
+    const packed = link.slice(link.indexOf('#'))
+    setViewCopied(await copyText(screenLink(view, viewerUrl.split('#')[0] + packed)))
   }
 
   function save(file: MenuFile) {
@@ -177,6 +197,16 @@ export function Menu({ document: doc, options, onCopyLink, journeys }: {
               {copied === true ? 'Link copied' : copied === false ? 'Could not copy the link' : 'Copy link to this screen'}
             </button>
           )}
+          <button
+            type="button"
+            className={styles.item}
+            role="menuitem"
+            aria-disabled={link === undefined}
+            title="A read-only link with the diagram inside, to share or embed"
+            onClick={() => void copyViewLink()}
+          >
+            {viewCopied === true ? 'View link copied' : viewCopied === false ? 'Could not copy the link' : 'Copy view link'}
+          </button>
           <div className={styles.saveRow}>
             <span className={styles.saveLabel}>Save as</span>
             {options.html && (

@@ -86,7 +86,7 @@ after the first paint, and the whole page then reflows.
 | `onChange` | `(doc) => void` | Receives the edited document. Without it the diagram is read-only. |
 | `editing` | `boolean` | Show the edit controls. Ignored without `onChange`. |
 | `theme` | `'auto' \| 'light' \| 'dark'` | Colour theme. `auto` (default) follows the system setting. |
-| `menu` | `boolean \| MenuOptions` | Logo button in the bottom-left corner while not editing: open in the online editor, save as HTML/JSON, version. Off by default. |
+| `menu` | `boolean \| MenuOptions` | Logo button in the bottom-left corner while not editing: open in the online editor, copy links, save as HTML/JSON, version. Off by default. |
 | `view` | `ViewAddress` | The screen shown: `{ in: id }`, `{ at: id }` or `null` (top level). With `onViewChange` it controls the screen; leave it out and the component keeps it itself. |
 | `onViewChange` | `(view) => void` | The reader moved to another screen. |
 | `syncUrl` | `boolean` | Keep the screen (and the journey step) in the page URL, with history. Off by default; ignored while `view` is set. See [Links to screens](#links-to-screens). |
@@ -147,10 +147,14 @@ kept but not shown.
   server. Diagrams whose link would be longer than 100 000 characters show an
   error for now.
 - **Copy link to this screen** (see [Links to screens](#links-to-screens)).
+- **Copy view link**: a read-only link to the
+  [view page](https://takesix.vapnik.de/view/) with the diagram inside, in
+  the same `#takesix=…` fragment, opening the screen on view. Paste it in a
+  chat, or where a page can be embedded by its link.
 - **Save as** HTML (only with the `html` option) or JSON.
 - The package version.
 
-Options: `editorUrl` (another editor), `html: () => string` (the page to save
+Options: `editorUrl` (another editor), `viewerUrl` (another view page), `html: () => string` (the page to save
 as HTML), and `openLink(url)` / `download(file)` for sandboxed frames that
 cannot open tabs or download, such as MCP Apps. To read such a link in your
 own editor, use `readDocumentFromHash(location.hash)` and validate the result

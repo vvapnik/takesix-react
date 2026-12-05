@@ -421,6 +421,7 @@ export function TakeSix({
         <Menu
           document={doc}
           options={menu === true ? {} : menu}
+          view={view}
           onCopyLink={() => copyLink(view)}
           journeys={{ active: journey?.id, onStart: startJourney, onCreate: journeyActions?.create }}
         />

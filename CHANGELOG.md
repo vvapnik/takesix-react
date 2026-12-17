@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.1](https://github.com/vvapnik/takesix-react/compare/v1.4.0...v1.4.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **viewer:** keep arrowheads pointing into the card on short legs ([e7ea06a](https://github.com/vvapnik/takesix-react/commit/e7ea06a155eec2e3c796a20d83c1951ce6f725b4))
+* **viewer:** keep arrowheads pointing into the card on short legs ([cda8719](https://github.com/vvapnik/takesix-react/commit/cda871905f0853ba718fc0a8466c34a6bb490852))
+
 ## [1.4.0](https://github.com/vvapnik/takesix-react/compare/v1.3.0...v1.4.0) (2026-12-05)
 
 

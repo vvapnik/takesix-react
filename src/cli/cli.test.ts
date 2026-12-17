@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -40,5 +40,62 @@ describe('takesix build', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     expect(main(['build'])).toBe(2)
     expect(error.mock.calls[0]![0]).toContain('Usage')
+  })
+})
+
+describe('takesix build with media', () => {
+  const withVideo = (url: string) => JSON.stringify({
+    takesix: '1.2', title: 'Demo',
+    blocks: [{ id: 'a', title: 'A', at: 'A1', details: `Intro\n\n![Demo](${url})` }],
+  })
+
+  it('copies local media next to the page, keeping the path', () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    const src = mkdtempSync(join(tmpdir(), 'takesix-media-'))
+    mkdirSync(join(src, 'media'))
+    writeFileSync(join(src, 'media', 'demo.mp4'), 'video')
+    writeFileSync(join(src, 'd.takesix.json'), withVideo('./media/demo.mp4'))
+    const out = join(src, 'site', 'd.html')
+    expect(main(['build', join(src, 'd.takesix.json'), '-o', out])).toBe(0)
+    expect(readFileSync(join(src, 'site', 'media', 'demo.mp4'), 'utf8')).toBe('video')
+    expect(readFileSync(out, 'utf8')).toContain('./media/demo.mp4')
+  })
+
+  it('puts small media into the page with --inline-media', () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const src = mkdtempSync(join(tmpdir(), 'takesix-media-'))
+    writeFileSync(join(src, 'small.mp4'), 'video')
+    writeFileSync(join(src, 'big.png'), Buffer.alloc(2 * 1048576))
+    writeFileSync(join(src, 'd.takesix.json'), JSON.stringify({
+      takesix: '1.2', title: 'Demo',
+      blocks: [{ id: 'a', title: 'A', at: 'A1', details: '![S](small.mp4)\n\n![B](big.png)' }],
+    }))
+    expect(main(['build', join(src, 'd.takesix.json'), '--inline-media=1'])).toBe(0)
+    const html = readFileSync(join(src, 'd.html'), 'utf8')
+    expect(html).toContain(`data:video/mp4;base64,${Buffer.from('video').toString('base64')}`)
+    expect(html).toContain('big.png')
+    expect(error.mock.calls.flat().join('\n')).toContain('larger than the inline limit')
+  })
+
+  it('warns about missing files and links that show nothing', () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const src = mkdtempSync(join(tmpdir(), 'takesix-media-'))
+    writeFileSync(join(src, 'd.takesix.json'), JSON.stringify({
+      takesix: '1.2', title: 'Demo',
+      blocks: [{ id: 'a', title: 'A', at: 'A1', details: '![Gone](gone.mp4)\n\n![Page](https://example.com/page)' }],
+    }))
+    expect(main(['build', join(src, 'd.takesix.json')])).toBe(0)
+    const printed = error.mock.calls.flat().join('\n')
+    expect(printed).toContain('media file not found')
+    expect(printed).toContain('neither a video, a picture nor a video site')
+  })
+
+  it('refuses a bad --inline-media value', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const file = join(dir, 'm.json')
+    writeFileSync(file, valid)
+    expect(main(['build', file, '--inline-media=lots'])).toBe(2)
   })
 })

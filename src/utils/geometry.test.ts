@@ -57,7 +57,15 @@ describe('roundedPath', () => {
   it('keeps the corners as round as short segments allow', () => {
     // a 6px step: each corner gets half of it
     expect(roundedPath([{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 50, y: 6 }, { x: 100, y: 6 }]))
-      .toBe('M 0 0 L 47 0 Q 50 0 50 3 L 50 3 Q 50 6 53 6 L 100 6')
+      .toBe('M 0 0 L 47 0 Q 50 0 50 3 Q 50 6 53 6 L 100 6')
+  })
+
+  it('writes no zero-length segment when a corner takes a whole end segment', () => {
+    // A 6px leg into the card: a 6px corner leaves no line after it. A
+    // zero-length segment would turn the arrowhead to the right (angle 0)
+    // in browsers, though the arrow runs left
+    expect(roundedPath([{ x: 238.5, y: 269 }, { x: 232.5, y: 269 }, { x: 232.5, y: 367 }, { x: 226.5, y: 367 }]))
+      .toBe('M 238.5 269 Q 232.5 269 232.5 275 L 232.5 361 Q 232.5 367 226.5 367')
   })
 
   it('draws a straight line without corners', () => {

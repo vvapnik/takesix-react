@@ -29,8 +29,8 @@ export interface MediaBundle {
 /**
  * The local videos and pictures a document's text shows, made to work next
  * to the HTML page: copied there keeping their relative path, or put into the
- * page as `data:` URLs (`inlineLimit`). Missing files, paths outside the
- * folder and links that show nothing are warnings.
+ * page as `data:` URLs (`inlineLimit`). Missing files and paths outside the
+ * folder are warnings; links that show nothing are left to `validateDocument`.
  */
 export function bundleMedia(doc: TakeSixDocument, options: MediaOptions): MediaBundle {
   const inputDir = resolve(options.inputDir)
@@ -41,14 +41,9 @@ export function bundleMedia(doc: TakeSixDocument, options: MediaOptions): MediaB
   const mapBlock = (block: Block): Block => {
     const details = block.details === undefined ? undefined : mapMedia(block.details, ({ url }) => {
       const where = `Block "${block.id}"`
+      // Links that show nothing are validateDocument's warning (media-link): here only files
       const target = mediaTarget(url)
-      if (target.kind === null) {
-        warnings.push(target.reason === 'unsafe'
-          ? `${where}: media link not shown (only https:, relative paths and data: video/picture URLs are): ${url}`
-          : `${where}: media link is neither a video, a picture nor a video site, shown as a link: ${url}`)
-        return url
-      }
-      if (!target.local) return url
+      if (target.kind === null || !target.local) return url
       const path = mediaFilePath(url)
       if (isAbsolute(path)) {
         warnings.push(`${where}: media path from the site root is left as is (use a path relative to the diagram): ${url}`)

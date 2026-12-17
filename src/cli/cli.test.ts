@@ -89,7 +89,8 @@ describe('takesix build with media', () => {
     expect(main(['build', join(src, 'd.takesix.json')])).toBe(0)
     const printed = error.mock.calls.flat().join('\n')
     expect(printed).toContain('media file not found')
-    expect(printed).toContain('neither a video, a picture nor a video site')
+    // From validateDocument (@takesix/core 1.3), once
+    expect(printed.match(/https:\/\/example\.com\/page/g)).toHaveLength(1)
   })
 
   it('refuses a bad --inline-media value', () => {

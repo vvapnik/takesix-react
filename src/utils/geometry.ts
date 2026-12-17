@@ -220,7 +220,10 @@ const CORNER_RADIUS = 10
 
 /**
  * SVG path through `points` (an orthogonal polyline) with rounded corners:
- * each corner as round as the segments beside it leave room for.
+ * each corner as round as the segments beside it leave room for. A corner
+ * that takes a whole end segment leaves no line after it: none is written,
+ * as browsers point a marker along a zero-length segment to the right
+ * (angle 0), whatever way the arrow runs.
  */
 export function roundedPath(points: Point[], radius = CORNER_RADIUS): string {
   const len = (a: Point, b: Point) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
@@ -231,6 +234,11 @@ export function roundedPath(points: Point[], radius = CORNER_RADIUS): string {
   }
   const first = points[0]!
   let d = `M ${first.x} ${first.y}`
+  let at = first
+  const line = (p: Point) => {
+    if (p.x !== at.x || p.y !== at.y) d += ` L ${p.x} ${p.y}`
+    at = p
+  }
   for (let i = 1; i < points.length - 1; i++) {
     const prev = points[i - 1]!
     const corner = points[i]!
@@ -242,10 +250,15 @@ export function roundedPath(points: Point[], radius = CORNER_RADIUS): string {
     const r = Math.max(0, Math.min(radius, before, after))
     const a = toward(corner, prev, r)
     const b = toward(corner, next, r)
-    d += ` L ${a.x} ${a.y} Q ${corner.x} ${corner.y} ${b.x} ${b.y}`
+    line(a)
+    d += ` Q ${corner.x} ${corner.y} ${b.x} ${b.y}`
+    at = b
   }
   const last = points[points.length - 1]!
-  return `${d} L ${last.x} ${last.y}`
+  // A straight arrow keeps its one line, even when it has no length
+  if (points.length === 2) return `${d} L ${last.x} ${last.y}`
+  line(last)
+  return d
 }
 
 /** Middle of the segment between two points. */

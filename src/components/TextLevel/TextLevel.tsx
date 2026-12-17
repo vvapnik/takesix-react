@@ -28,7 +28,7 @@ export function TextLevel({ block, editing, onChange }: Props) {
             <textarea
               className={styles.editor}
               value={draft}
-              placeholder={'Text in Markdown: **bold**, *italic*, `code`, lists, [links](https://…)'}
+              placeholder={'Text in Markdown: **bold**, *italic*, `code`, lists, [links](https://…), a video or picture on a line of its own: ![Demo](./media/demo.mp4)'}
               aria-label={`Text of ${block.title} (Markdown)`}
               onChange={e => setDraft(e.target.value)}
               onBlur={() => { if (draft !== source) onChange(draft) }}

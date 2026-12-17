@@ -5,6 +5,8 @@
   overflow-y: auto;
   padding: 20px 24px 28px;
   cursor: auto;
+  /* media in the text size themselves by the level's width (cqi) */
+  container-type: inline-size;
 }
 
 /* Reading width: about 70 characters a line, centred on the level */
@@ -44,6 +46,53 @@
 .body pre code {
   padding: 0;
   background: none;
+}
+
+/* Media: a video, a picture or a player. Wider than the reading column, up
+   to the level's width (inside its padding) and 1200px, centred
+   on the column; on a narrow level as wide as the column. Never taller than
+   most of the screen. */
+.body figure {
+  --ts-media-width: min(100cqi, 1200px);
+  width: var(--ts-media-width);
+  margin: 4px 0 18px calc((100% - var(--ts-media-width)) / 2);
+}
+.body figure > video,
+.body figure > img,
+.body figure > iframe {
+  display: block;
+  max-width: 100%;
+  max-height: 65vh;
+  margin: 0 auto;
+  border-radius: 8px;
+}
+.body figure > video {
+  width: 100%;
+  background: #000;
+}
+/* A player keeps 16:9 and fits the screen's height */
+.body figure[data-media='embed'] {
+  --ts-media-width: min(100cqi, 1200px, 65vh * 16 / 9);
+}
+.body figure > iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: none;
+  border: 0;
+  background: var(--ts-bg);
+}
+.body figcaption {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: var(--ts-text-secondary);
+  text-align: center;
+}
+.body [data-media-missing] {
+  padding: 28px 16px;
+  border: 1px dashed var(--ts-border);
+  border-radius: 8px;
+  color: var(--ts-text-secondary);
+  text-align: center;
 }
 
 .empty {

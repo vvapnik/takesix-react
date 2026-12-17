@@ -66,6 +66,17 @@ describe('<take-six>', () => {
     expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toMatch(/\/docs\/shop\.takesix\.json$/)
   })
 
+  it('loads media in the text from next to the `src` file', async () => {
+    const withVideo: TakeSixDocument = {
+      takesix: '1.2', title: 'Demo',
+      blocks: [{ id: 'clip', title: 'Clip', at: 'A1', details: '![Demo](./media/demo.mp4)' }],
+    }
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(withVideo))))
+    const el = place('<take-six src="https://cdn.example.com/docs/demo.takesix.json" view="in=clip"></take-six>')
+    await waitFor(() => expect(el.shadowRoot!.querySelector('video')).not.toBeNull())
+    expect(el.shadowRoot!.querySelector('video')!.getAttribute('src')).toBe('https://cdn.example.com/docs/media/demo.mp4')
+  })
+
   it('loads again when `src` changes', async () => {
     const other = { ...doc, title: 'Other', blocks: [{ id: 'db', title: 'Database', at: 'A1' }] }
     vi.stubGlobal('fetch', vi.fn(async (url: URL) => new Response(JSON.stringify(String(url).includes('other') ? other : doc))))

@@ -1,10 +1,13 @@
-import { Fragment, type ReactNode } from 'react'
+import { createContext, Fragment, useContext, useState, type ReactNode } from 'react'
+import { mediaTarget, parseMediaLine, resolveMediaUrl, type MediaKind } from '../../utils/media.js'
 
 // A small Markdown subset rendered straight to React elements. No HTML is
 // ever produced or parsed, so text from an untrusted document cannot inject
 // markup or scripts. Supported:
 //   # / ## / ### headings, paragraphs, - / * / 1. lists, ``` code blocks,
-//   **bold**, *italic*, `code`, [text](url) with http(s)/mailto URLs.
+//   **bold**, *italic*, `code`, [text](url) with http(s)/mailto URLs,
+//   and a line of its own `![caption](url)`: a video, a picture or a player
+//   from a video site (see utils/media.ts).
 
 const SAFE_URL = /^(https?:\/\/|mailto:)/i
 
@@ -13,6 +16,7 @@ type Block =
   | { kind: 'paragraph'; text: string }
   | { kind: 'list'; ordered: boolean; items: string[] }
   | { kind: 'code'; text: string }
+  | { kind: 'media'; caption: string; url: string }
 
 function parseBlocks(source: string): Block[] {
   const lines = source.replace(/\r\n?/g, '\n').split('\n')
@@ -28,6 +32,13 @@ function parseBlocks(source: string): Block[] {
       while (i < lines.length && !lines[i]!.startsWith('```')) body.push(lines[i++]!)
       i++ // closing fence (or end of text)
       blocks.push({ kind: 'code', text: body.join('\n') })
+      continue
+    }
+
+    const media = parseMediaLine(line)
+    if (media) {
+      blocks.push({ kind: 'media', ...media })
+      i++
       continue
     }
 
@@ -51,7 +62,8 @@ function parseBlocks(source: string): Block[] {
     const text: string[] = []
     while (
       i < lines.length && lines[i]!.trim() !== '' &&
-      !lines[i]!.startsWith('```') && !/^#{1,3}\s/.test(lines[i]!) && !bullet.test(lines[i]!)
+      !lines[i]!.startsWith('```') && !/^#{1,3}\s/.test(lines[i]!) && !bullet.test(lines[i]!) &&
+      !parseMediaLine(lines[i]!)
     ) text.push(lines[i++]!)
     blocks.push({ kind: 'paragraph', text: text.join('\n') })
   }
@@ -84,6 +96,51 @@ export function renderInline(text: string): ReactNode[] {
   return out
 }
 
+/**
+ * Where relative media paths in the text resolve: the URL of the document
+ * (e.g. of its `.takesix.json`). Without it they resolve against the page.
+ */
+export const MediaBaseContext = createContext<string | undefined>(undefined)
+
+/** A video, a picture or a player, as wide as the text allows and a little wider. */
+function Media({ caption, url }: { caption: string; url: string }) {
+  const base = useContext(MediaBaseContext)
+  const [failed, setFailed] = useState(false)
+  const target = mediaTarget(url)
+  if (target.kind === null) {
+    // Not something to show: a link to it when it is safe to open, else the caption alone
+    const label = caption || url
+    return <p>{target.reason === 'unknown' ? <a href={resolveMediaUrl(url, base)} target="_blank" rel="noopener noreferrer">{label}</a> : label}</p>
+  }
+  const src = resolveMediaUrl(target.src, base)
+  const kind: MediaKind = target.kind
+  return (
+    <figure data-media={kind}>
+      {failed ? (
+        // A blank player tells nothing: say what is missing and where it should be
+        <div data-media-missing>
+          {kind === 'video' ? 'Video' : 'Picture'} not available here
+          {!src.startsWith('data:') && <> · <a href={src} target="_blank" rel="noopener noreferrer">open</a></>}
+        </div>
+      ) : kind === 'video' ? (
+        <video src={src} controls preload="metadata" playsInline aria-label={caption || undefined} onError={() => setFailed(true)} />
+      ) : kind === 'image' ? (
+        <img src={src} alt={caption} loading="lazy" onError={() => setFailed(true)} />
+      ) : (
+        <iframe
+          src={src}
+          title={caption || 'Video'}
+          loading="lazy"
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      )}
+      {caption && <figcaption>{renderInline(caption)}</figcaption>}
+    </figure>
+  )
+}
+
 /** Renders the supported Markdown subset as React elements. */
 export function Markdown({ source, className }: { source: string; className?: string }) {
   return (
@@ -103,6 +160,8 @@ export function Markdown({ source, className }: { source: string; className?: st
           }
           case 'code':
             return <pre key={i}><code>{b.text}</code></pre>
+          case 'media':
+            return <Media key={`${i}:${b.url}`} caption={b.caption} url={b.url} />
         }
       })}
     </div>

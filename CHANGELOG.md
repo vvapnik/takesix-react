@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.5.0](https://github.com/vvapnik/takesix-react/compare/v1.4.1...v1.5.0) (2026-12-18)
+
+
+### Features
+
+* copy or inline local media in takesix build ([93f7a6f](https://github.com/vvapnik/takesix-react/commit/93f7a6fe072f57b9fe6261511f113670521e7ca9))
+* **viewer:** show videos and pictures in a block's text ([b785d93](https://github.com/vvapnik/takesix-react/commit/b785d93560423b250646004dbf2e4f8be35cd51c))
+* **viewer:** videos and pictures in a block's text ([d6c1df4](https://github.com/vvapnik/takesix-react/commit/d6c1df406a731067ccb30ec5ff770cd2c1a2e3e9))
+
 ## [1.4.1](https://github.com/vvapnik/takesix-react/compare/v1.4.0...v1.4.1) (2026-12-17)
 
 

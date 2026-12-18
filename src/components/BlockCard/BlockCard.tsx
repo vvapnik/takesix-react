@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { formatArea, type Area, type Block } from '@takesix/core'
 import { SHAPE_NAMES, ShapeGlyph } from '../ShapeMenu/index.js'
-import { ArrowRightIcon, BlockIcon, CheckIcon, CrossIcon, LinkIcon, PlusIcon, TextIcon } from '../Icons/index.js'
+import { ArrowRightIcon, BlockIcon, CheckIcon, CrossIcon, LinkIcon, PlusIcon, svgUrl, TextIcon } from '../Icons/index.js'
 import { toneColor } from '../../utils/tone.js'
 import styles from './BlockCard.module.css'
 
@@ -94,8 +94,13 @@ export function BlockCard({
   const hasText = !!block.details?.trim()
   const opens = hasChildren || (isText && (hasText || editing))
   const cardEl = useRef<HTMLDivElement>(null)
-  // Flowchart symbol; a plain card is a process
-  const shape = block.shape && block.shape !== 'process' ? block.shape : undefined
+  // A drawing in place of the text, with the title as a caption under it. One
+  // column or one row has no room for the caption: the drawing alone, its
+  // text in the tooltip; editing always shows it, to edit the title.
+  const figure = block.figure?.trim().startsWith('<svg') ? block.figure : undefined
+  const bareFigure = !!figure && !editing && (area.width === 1 || area.height === 1)
+  // Flowchart symbol; a plain card is a process, and so is a drawing's
+  const shape = !figure && block.shape && block.shape !== 'process' ? block.shape : undefined
   // Outlines CSS borders cannot draw: a layer clipped to the symbol
   const outlined = shape === 'decision' || shape === 'io' || shape === 'loop-start' || shape === 'loop-end'
   // Colour by meaning or of the block's own; neutral and unknown values draw nothing
@@ -147,7 +152,7 @@ export function BlockCard({
   if (selected) cardClass += ` ${styles.cardSelected}`
   if (highlighted) cardClass += ` ${styles.cardHighlighted}`
   // A full-width single row reads like a list item
-  if (area.width === 6 && area.height === 1) cardClass += ` ${styles.cardWide}`
+  if (area.width === 6 && area.height === 1 && !figure) cardClass += ` ${styles.cardWide}`
   if (preview) cardClass += ` ${previewOk ? styles.cardResizing : styles.cardResizingBad}`
   if (editing) cardClass += ` ${styles.cardEditing}`
   if (isDragged) cardClass += ` ${styles.cardDragged}`
@@ -166,9 +171,14 @@ export function BlockCard({
       data-tone={tone ? block.tone : undefined}
       // Phone width hides the description of blocks half the grid wide or narrower
       data-compact={area.width <= 3 || undefined}
+      data-narrow={area.width === 1 || undefined}
       // One column wide: the icon alone, the title in the tooltip
-      data-icon-only={(area.width === 1 && !!block.icon && !editing && !shape) || undefined}
-      title={area.width === 1 && block.icon && !editing ? block.title : undefined}
+      data-icon-only={(area.width === 1 && !!block.icon && !editing && !shape && !figure) || undefined}
+      // A drawing fills the card; `bare` without its caption
+      data-figure={figure ? (bareFigure ? 'bare' : 'captioned') : undefined}
+      title={figure && !editing
+        ? [block.title, block.description].filter(Boolean).join(' · ')
+        : area.width === 1 && block.icon && !editing ? block.title : undefined}
       data-drop={isDropTarget ? 'inside' : undefined}
       style={tone ? { ...areaStyle(area), '--ts-tone': tone } as React.CSSProperties : areaStyle(area)}
       onClick={handleCardClick}
@@ -280,8 +290,8 @@ export function BlockCard({
         </button>
       )}
 
-      {editing && (
-        // The block's flowchart symbol: opens the picker
+      {editing && !figure && (
+        // The block's flowchart symbol (a drawing has none): opens the picker
         <button
           className={styles.shapeBtn}
           onClick={e => { e.stopPropagation(); onOpenShapes(block.id, e.currentTarget.getBoundingClientRect()) }}
@@ -304,7 +314,14 @@ export function BlockCard({
         </button>
       )}
 
-      <div className={styles.header} data-fit>
+      {figure && (
+        <div className={styles.figure}>
+          <img src={svgUrl(figure)} alt="" draggable={false} />
+        </div>
+      )}
+
+      {/* A caption is one line and ends in "…" by itself: nothing to fit */}
+      <div className={styles.header} data-fit={figure ? undefined : true}>
         {block.icon && <BlockIcon icon={block.icon} className={styles.icon} />}
         <div className={styles.headerText}>
           <h2

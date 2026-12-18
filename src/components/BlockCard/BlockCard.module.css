@@ -664,6 +664,109 @@ img.icon { width: 1em; height: 1em; }
   clip-path: inset(50%);
 }
 
+/* A drawing fills the card, keeping its proportions; under it one line: the
+   icon, title and description on the left, what the block opens into on the
+   right. The drawing lies out of the flow, so its own size never stretches
+   the card or shrinks the level. */
+.card[data-figure] {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto;
+}
+.figure {
+  grid-column: 1 / -1;
+  position: relative;
+  min-height: 0;
+}
+.figure img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.card[data-figure] .header {
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 12px 6px;
+  flex-direction: row;
+}
+.card[data-figure] .icon { font-size: 1rem; margin: 0; }
+.card[data-figure] .headerText {
+  flex: 1;
+  min-width: 0;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+.card[data-figure] .title {
+  flex: 0 1 auto;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.card[data-figure] .description {
+  /* the description gives way first, then the title */
+  flex: 0 1000 auto;
+}
+.card[data-figure] :is(.title, .description) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card[data-figure] .footer {
+  margin: 0;
+  padding: 5px 12px 6px 0;
+  align-items: center;
+}
+/* Editing: the buttons stay visible over the drawing, and one column gives
+   the title a line of its own */
+.card[data-figure] :is(.connectBtn, .deleteBtn):not(:hover, .connectBtnActive) { background: var(--ts-surface); }
+.card[data-figure].cardEditing[data-narrow] .header,
+.card[data-figure].cardEditing[data-narrow] .footer { grid-column: 1 / -1; }
+.card[data-figure].cardEditing[data-narrow] .footer { padding: 0 12px 6px; }
+/* Small: the drawing alone, the text in the tooltip and for screen readers */
+.card[data-figure='bare'] .header,
+.card[data-figure='bare'] .footer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* Narrow: what the block opens into goes on a line of its own, to leave the
+   title the first one; on a phone every caption does, and the title wraps */
+@container ts-level (max-width: 760px) {
+  .card[data-figure][data-compact] .header { grid-column: 1 / -1; }
+  .card[data-figure][data-compact] .footer {
+    grid-column: 1 / -1;
+    padding: 0 12px 6px;
+  }
+}
+@container ts-level (max-width: 560px) {
+  .card[data-figure] .header {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: 6px;
+    padding: 5px 8px;
+  }
+  .card[data-figure] .footer {
+    grid-column: 1 / -1;
+    padding: 0 8px 6px;
+  }
+  .card[data-figure]:not(.cardEditing) .description { display: none; }
+  .card[data-figure]:not(.cardEditing) .title { white-space: normal; font-size: 0.75rem; }
+  .card[data-figure] .inside { white-space: nowrap; }
+  /* Rows take their content's height, which a drawing has none of */
+  .card[data-figure]:not(.cardEditing) .figure::before {
+    content: '';
+    display: block;
+    padding-top: 62%;
+  }
+  .card[data-figure='bare']:not(.cardEditing) .figure::before { padding-top: 100%; }
+}
+
 /* Link to the block: viewing only, shown on hover or focus like the edit controls */
 .linkBtn {
   position: absolute;

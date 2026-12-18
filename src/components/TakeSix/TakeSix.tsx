@@ -34,6 +34,7 @@ import {
 import { copyText, screenLink } from '../../utils/address.js'
 import { useTypographyReady } from '../../utils/ready.js'
 import { Viewer, type ViewerActions } from '../Viewer/index.js'
+import { MediaBaseContext } from '../Markdown/index.js'
 import { Menu, type MenuOptions } from '../Menu/index.js'
 import { JourneyPanel, type JourneyAuthoring } from '../JourneyPanel/index.js'
 import styles from './TakeSix.module.css'
@@ -81,6 +82,12 @@ export interface TakeSixProps {
   journey?: JourneyAddress | null
   /** A journey was started, moved to another step or closed. */
   onJourneyChange?: (journey: JourneyAddress | null) => void
+  /**
+   * The URL of the document, e.g. of its `.takesix.json` file. Videos and
+   * pictures in a block's text with a relative path (`![Demo](./media/demo.mp4)`)
+   * load from there. Without it they resolve against the page.
+   */
+  baseUrl?: string
   className?: string
 }
 
@@ -91,7 +98,7 @@ const NEW_BLOCK = { title: 'New block', description: 'Description' }
 /** Viewer and editor for a takesix document: one level on screen, click a block to open it. */
 export function TakeSix({
   document: doc, onChange, editing: editingProp = false, theme = 'auto', menu = false,
-  view: viewProp, onViewChange, syncUrl = false, journey: journeyProp, onJourneyChange, className,
+  view: viewProp, onViewChange, syncUrl = false, journey: journeyProp, onJourneyChange, baseUrl, className,
 }: TakeSixProps) {
   const editing = onChange !== undefined && editingProp
   const rootRef = useRef<HTMLDivElement>(null)
@@ -408,15 +415,17 @@ export function TakeSix({
       // Laid out but not shown until styles and fonts are in (see useTypographyReady)
       style={typography.ready ? undefined : { visibility: 'hidden' }}
     >
-      <Viewer
-        document={doc}
-        editing={editing}
-        actions={actions}
-        typographyTick={typography.ready ? typography.tick + 1 : 0}
-        view={view}
-        onNavigate={navigate}
-        onCopyLink={copyLink}
-      />
+      <MediaBaseContext.Provider value={baseUrl}>
+        <Viewer
+          document={doc}
+          editing={editing}
+          actions={actions}
+          typographyTick={typography.ready ? typography.tick + 1 : 0}
+          view={view}
+          onNavigate={navigate}
+          onCopyLink={copyLink}
+        />
+      </MediaBaseContext.Provider>
       {menu && !editing && (
         <Menu
           document={doc}

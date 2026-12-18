@@ -92,6 +92,7 @@ after the first paint, and the whole page then reflows.
 | `syncUrl` | `boolean` | Keep the screen (and the journey step) in the page URL, with history. Off by default; ignored while `view` is set. See [Links to screens](#links-to-screens). |
 | `journey` | `JourneyAddress \| null` | The journey on screen, `{ journey: id, step }` (`step` from 0), or `null`. With `onJourneyChange` it controls the journey, e.g. from your own Journeys menu; leave it out and the component keeps it itself. See [Journeys](#journeys). |
 | `onJourneyChange` | `(journey) => void` | A journey started, moved to another step or closed. |
+| `baseUrl` | `string` | The URL of the document, e.g. of its `.takesix.json`. Videos and pictures in a block's text with a relative path (`![Demo](./media/demo.mp4)`) load from there; without it, from the page's URL. `<take-six src>` sets it to `src`. |
 | `className` | `string` | Extra class for the root element. |
 
 ### Links to screens
@@ -169,6 +170,18 @@ without a server or network. From the command line:
 npx @takesix/react build diagram.takesix.json        # writes diagram.html
 npx @takesix/react build diagram.json -o page.html
 ```
+
+Videos and pictures in the text with a path relative to the diagram
+(`![Demo](./media/demo.mp4)`) are copied next to the page, keeping their
+path. `--inline-media` puts them into the page instead, each file up to 5 MB
+(`--inline-media=20` for 20 MB); larger ones are still copied. Missing files
+and links that show nothing are listed as warnings.
+
+Relative paths work where the page is opened from its folder or a site: a
+browser opening the file from disk, GitHub Pages, a docs site. Where the page
+has no files next to it, use `--inline-media`: a preview pane that loads the
+page under an address of its own, an MCP App in a chat, a page sent as a
+single attachment.
 
 In code, `@takesix/react/standalone` builds the same page (the viewer with
 React is ~300 KB, so import it lazily):

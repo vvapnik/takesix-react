@@ -1,1 +1,1 @@
-export { renderInline, Markdown } from './Markdown.js'
+export { renderInline, Markdown, MediaBaseContext } from './Markdown.js'

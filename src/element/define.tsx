@@ -15,15 +15,16 @@ const HOST_CSS = `:host{display:block;position:relative;height:30rem;overflow:hi
 
 const THEMES: readonly Theme[] = ['auto', 'light', 'dark']
 
-function Diagram({ document, theme, view: initialView, menu }: {
+function Diagram({ document, theme, view: initialView, menu, baseUrl }: {
   document: TakeSixDocument
   theme: Theme
   view: ViewAddress
   menu: boolean
+  baseUrl: string | undefined
 }) {
   // The screen on display stays inside the element: the page's URL is not touched
   const [view, setView] = useState(initialView)
-  return <TakeSix document={document} theme={theme} view={view} onViewChange={setView} menu={menu} />
+  return <TakeSix document={document} theme={theme} view={view} onViewChange={setView} menu={menu} baseUrl={baseUrl} />
 }
 
 /**
@@ -49,6 +50,8 @@ export function defineTakeSixElement(css: string, registry: CustomElementRegistr
     // Counts documents shown, so a new one opens at its top level
     #loads = 0
     #text: string | undefined
+    // Where relative media paths in the text resolve: the `src` file, or the page
+    #base: string | undefined
 
     connectedCallback(): void {
       if (!this.#mount) {
@@ -102,7 +105,7 @@ export function defineTakeSixElement(css: string, registry: CustomElementRegistr
       if (!src) {
         const text = this.querySelector('script[type="application/json"]')?.textContent?.trim()
         // Nothing yet: the parser may not have reached the script
-        if (text) this.#show(text)
+        if (text) this.#show(text, undefined)
         else if (!this.#document) this.#placeholder(PRELOADER_HTML)
         return
       }
@@ -110,20 +113,22 @@ export function defineTakeSixElement(css: string, registry: CustomElementRegistr
       this.#loading = loading
       if (!this.#document) this.#placeholder(PRELOADER_HTML)
       try {
-        const response = await fetch(new URL(src, document.baseURI), { signal: loading.signal })
+        const url = new URL(src, document.baseURI)
+        const response = await fetch(url, { signal: loading.signal })
         if (!response.ok) throw new Error(`${response.status} ${response.statusText}`.trim())
         const text = await response.text()
-        if (!loading.signal.aborted) this.#show(text)
+        if (!loading.signal.aborted) this.#show(text, url.href)
       } catch (e) {
         if (loading.signal.aborted) return
         this.#fail(`Cannot load ${src}: ${e instanceof Error ? e.message : String(e)}`)
       }
     }
 
-    #show(text: string): void {
+    #show(text: string, base: string | undefined): void {
       // The same document again (the inline script touched, `src` reloaded): keep the screen
-      if (text === this.#text && this.#document) return
+      if (text === this.#text && base === this.#base && this.#document) return
       this.#text = text
+      this.#base = base
       const result = parseDocument(text)
       if (!result.ok) {
         this.#fail(`This diagram cannot be shown:\n${formatIssues(result.issues.filter(i => i.severity === 'error'))}`)
@@ -154,6 +159,7 @@ export function defineTakeSixElement(css: string, registry: CustomElementRegistr
           theme={theme && THEMES.includes(theme) ? theme : 'auto'}
           view={parseViewAddress(view.replace(/^#?/, '#'))}
           menu={this.hasAttribute('menu') && this.getAttribute('menu') !== 'false'}
+          baseUrl={this.#base}
         />,
       )
     }

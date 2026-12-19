@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.7.0](https://github.com/vvapnik/takesix-react/compare/v1.6.0...v1.7.0) (2026-12-19)
+
+
+### Features
+
+* **viewer:** move through a journey by hand only ([f4e8ff3](https://github.com/vvapnik/takesix-react/commit/f4e8ff3f807a5f3a8c57a9cb8be7be833ff96e3a))
+* **viewer:** move through a journey by hand only ([1f975db](https://github.com/vvapnik/takesix-react/commit/1f975dbe86b936fb4ba729739b8b4a14b636accc))
+* **viewer:** show the notes of a journey step ([d012b42](https://github.com/vvapnik/takesix-react/commit/d012b4267e3f720a75e90775fdd367e3f3ed3af5))
+* **viewer:** speaker notes, whole titles and room for the journey bar ([2739383](https://github.com/vvapnik/takesix-react/commit/2739383edd289dfe1d202368a20e8c5079d8bbd1))
+
+
+### Bug Fixes
+
+* **viewer:** end the level above the journey bar ([e95c8bd](https://github.com/vvapnik/takesix-react/commit/e95c8bdc93d766805501f1acc1d50777f0cbffdb))
+* **viewer:** keep the title under a drawing whole ([d61b34b](https://github.com/vvapnik/takesix-react/commit/d61b34b35a2d8d60c6a87ec911ee6bcc01ee7d5b))
+* **viewer:** show videos without black bars ([35448a1](https://github.com/vvapnik/takesix-react/commit/35448a1fe7d85efa8ff81e6de602079577b4e94e))
+
 ## [1.6.0](https://github.com/vvapnik/takesix-react/compare/v1.5.0...v1.6.0) (2026-12-19)
 
 

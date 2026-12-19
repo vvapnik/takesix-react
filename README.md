@@ -253,7 +253,10 @@ from them with `--ts-surface`.
   files; `@media (prefers-color-scheme: dark)` inside it follows the viewer's
   `theme`. While editing, the caption always shows; `shape` is not drawn.
 - **Phones**: the level keeps its structure. Blocks of a third or a half show
-  only icon, title and "N more inside"; the gaps between columns narrow.
+  only icon, title and "N more inside"; the gaps between columns narrow. A
+  level with figures is not squeezed: it keeps its layout at a readable size
+  and scrolls sideways, with a shade at an edge that has more behind it. A
+  link to a block, a journey step and the way back scroll to the block.
 
 - **Arrows**: a link is drawn on the screen of the level both its blocks are
   on; links between blocks of different levels are not drawn. Several links
@@ -287,7 +290,7 @@ from them with `--ts-surface`.
   gap. Arrows run straight across the rows or columns two blocks share. A
   full-width single-row card is laid out as a row. On phone widths cards half
   the grid wide or narrower show only icon and title, and empty columns and
-  rows shrink away.
+  rows shrink away; with figures the columns in use keep a least width.
 
 ### Editing
 

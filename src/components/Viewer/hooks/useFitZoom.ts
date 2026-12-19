@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type RefObject } from 'react'
 import type { Block } from '@takesix/core'
 import { fitZoom } from '../../../utils/fit.js'
 import { clampDescription } from '../layout.js'
+import { panOf } from '../pan.js'
 
 /**
  * Shrinks the level when it does not fit: a card whose title and footer
@@ -36,9 +37,15 @@ export function useFitZoom(
     const area = gridAreaRef.current
     const viewer = viewerRef.current
     if (!grid || !area || !viewer) return
+    // A scrolled TakeSix stays where it is: measuring makes it shorter for a moment
+    const root = viewer.parentElement
+    const scrolled = root?.scrollTop ?? 0
     // Measured at the height the screen gives the level, then grown to the grid
     viewer.style.removeProperty('--ts-grow')
-    try { fit(grid, area) } finally { growToGrid(viewer, area) }
+    try { fit(grid, area) } finally {
+      growToGrid(viewer, area)
+      if (root && scrolled && panOf(area)) root.scrollTop = scrolled
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blocks, editing, zoom, typographyTick, ...ticks])
 

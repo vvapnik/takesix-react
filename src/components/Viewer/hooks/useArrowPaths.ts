@@ -2,6 +2,16 @@ import { useLayoutEffect, useState, type RefObject } from 'react'
 import type { Block, VisibleLink } from '@takesix/core'
 import { routeArrows, type ArrowPath, type Rect } from '../../../utils/geometry.js'
 import { toRect } from '../arrows.js'
+import { panOf } from '../pan.js'
+
+/** The level on screen; one that scrolls sideways in full, also what is out of view. */
+function levelRect(area: HTMLElement): Rect {
+  const pan = panOf(area)
+  if (!pan) return toRect(area.getBoundingClientRect())
+  const r = pan.getBoundingClientRect()
+  const left = r.left - pan.scrollLeft
+  return { left, top: r.top, right: left + pan.scrollWidth, bottom: r.bottom, width: pan.scrollWidth, height: r.height }
+}
 
 /**
  * Routes the level's arrows between the cards as they are drawn. A layout
@@ -39,7 +49,7 @@ export function useArrowPaths(
           headAtEnd: l.direction !== 'none',
         })),
         rects,
-        toRect(container.getBoundingClientRect()),
+        levelRect(container),
         new Map(blocks.flatMap(b => (b.shape === 'decision' || b.shape === 'io' ? [[b.id, b.shape] as const] : []))),
       ))
     }

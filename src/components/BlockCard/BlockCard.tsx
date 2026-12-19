@@ -24,6 +24,16 @@ export const areaStyle = ({ col, row, width, height }: Area) => ({
   gridRow: `${row + 1} / span ${height}`,
 })
 
+/** The block's drawing, if it has one: inline SVG markup. */
+export const figureOf = (block: Block) => (block.figure?.trim().startsWith('<svg') ? block.figure : undefined)
+
+/** Height of a drawing in percent of its width, from its viewBox. */
+export function figureHeight(svg: string): string | undefined {
+  const box = /^\s*<svg\b[^>]*?\sviewBox\s*=\s*["']([^"']*)["']/.exec(svg)?.[1]
+  const [, , width = 0, height = 0] = (box ?? '').trim().split(/[\s,]+/).map(Number)
+  return width > 0 && height > 0 ? `${Math.round((height / width) * 1000) / 10}%` : undefined
+}
+
 interface Props {
   block: Block
   /** Place on the level's grid. */
@@ -97,7 +107,7 @@ export function BlockCard({
   // A drawing in place of the text, with the title as a caption under it. One
   // column or one row has no room for the caption: the drawing alone, its
   // text in the tooltip; editing always shows it, to edit the title.
-  const figure = block.figure?.trim().startsWith('<svg') ? block.figure : undefined
+  const figure = figureOf(block)
   const bareFigure = !!figure && !editing && (area.width === 1 || area.height === 1)
   // Flowchart symbol; a plain card is a process, and so is a drawing's
   const shape = !figure && block.shape && block.shape !== 'process' ? block.shape : undefined
@@ -315,7 +325,7 @@ export function BlockCard({
       )}
 
       {figure && (
-        <div className={styles.figure}>
+        <div className={styles.figure} style={{ '--ts-figure-height': figureHeight(figure) } as React.CSSProperties}>
           <img src={svgUrl(figure)} alt="" draggable={false} />
         </div>
       )}

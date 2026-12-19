@@ -41,6 +41,10 @@ export function useZoomAnimation(
       left: `${s.left - h.left}px`, top: `${s.top - h.top}px`, width: `${s.width}px`, height: `${s.height}px`,
     })
     host.appendChild(ghost)
+    // A copy starts unscrolled (see pan.ts)
+    const pan = slide.querySelector('[data-pan]')
+    const ghostPan = ghost.querySelector('[data-pan]')
+    if (pan && ghostPan) ghostPan.scrollLeft = pan.scrollLeft
     pendingGhost.current = { el: ghost, cardId }
   }, [slideRef])
 

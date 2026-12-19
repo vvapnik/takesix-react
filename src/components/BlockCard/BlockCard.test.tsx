@@ -71,6 +71,19 @@ describe('BlockCard', () => {
       expect(setup({ block: { ...block, figure }, area: { ...small, width: 6, height: 1 } }).card.dataset.figure).toBe('bare')
     })
 
+    it('knows the proportions of the drawing, for rows as tall as their content', () => {
+      const height = (svg: string) => {
+        const { card } = setup({ block: { ...block, figure: svg } })
+        const value = card.querySelector('img')!.parentElement!.style.getPropertyValue('--ts-figure-height')
+        cleanup()
+        return value
+      }
+      expect(height(figure)).toBe('62.5%')
+      expect(height('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0,0,440,84"/>')).toBe('19.1%')
+      expect(height('<svg width="10"/>')).toBe('')
+      expect(height("<svg viewBox='0 0 0 10'/>")).toBe('')
+    })
+
     it('opens on a click on the drawing', async () => {
       const { props, card } = setup({ block: { ...block, figure, details: 'Text', children: undefined }, area: small })
       await userEvent.click(card.querySelector('img')!)

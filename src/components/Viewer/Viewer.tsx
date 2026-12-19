@@ -16,7 +16,7 @@ import {
   type TakeSixDocument,
   type ViewAddress,
 } from '@takesix/core'
-import { BlockCard, areaStyle, type CardRect } from '../BlockCard/index.js'
+import { BlockCard, areaStyle, figureOf, type CardRect } from '../BlockCard/index.js'
 import { LinkPopover } from '../LinkPopover/index.js'
 import { ShapeMenu } from '../ShapeMenu/index.js'
 import { TextLevel } from '../TextLevel/index.js'
@@ -32,6 +32,7 @@ import { useArrowPaths } from './hooks/useArrowPaths.js'
 import { useCards } from './hooks/useCards.js'
 import { useDragAndDrop } from './hooks/useDragAndDrop.js'
 import { useFitZoom } from './hooks/useFitZoom.js'
+import { usePanReveal, usePanStart } from './hooks/usePan.js'
 import { useZoomAnimation } from './hooks/useZoomAnimation.js'
 import { ZOOM_MS } from '../../utils/motion.js'
 import styles from './Viewer.module.css'
@@ -136,13 +137,18 @@ export function Viewer({ document: doc, editing, actions, typographyTick, view, 
   const canAdd = editing && !isText && blocks.length < MAX_BLOCKS_PER_LEVEL && !!findPlace(areas.values(), 1, 1)
   const gridStyle = gridStyleOf(areas, editing)
 
+  // A level with drawings is not squeezed into a phone's width: it scrolls (see .pan)
+  const pannable = !editing && blocks.some(b => figureOf(b))
+
   // Layout effects in this order: the zoom animation, then arrows, then the fit zoom
   const { cardEls, registerCard, sizeTick } = useCards(gridAreaRef)
+  usePanStart(viewerRef, gridAreaRef, layoutKey)
   const { zoomIn, zoomOut, isAnimating, settleTick } = useZoomAnimation(slideRef, cardEls, layoutKey)
   const arrowPaths = useArrowPaths(slideRef, gridAreaRef, cardEls, blocks, links,
     [layoutKey, editing, sizeTick, settleTick, zoom, typographyTick])
   useFitZoom(viewerRef, gridRef, gridAreaRef, cardEls, blocks, editing, typographyTick, zoom, setZoom,
     [sizeTick, settleTick, layoutKey])
+  usePanReveal(viewerRef, gridAreaRef, cardEls, layoutKey, pathIds, highlight)
   const arrows = useMemo(() => toArrows(arrowPaths, links), [arrowPaths, links])
 
   const drag = useDragAndDrop({ doc, index, editing, actions, gridRef, blocks, areas, path: pathIds })
@@ -382,7 +388,7 @@ export function Viewer({ document: doc, editing, actions, typographyTick, view, 
       {isNested && <div className={styles.backdrop} onClick={goUp} aria-hidden="true" />}
 
       {/* slide stays mounted — the zoom animation transforms this element */}
-      <div ref={slideRef} className={`${styles.slide} ${isNested ? styles.slideCard : ''}`}>
+      <div ref={slideRef} className={`${styles.slide} ${isNested ? styles.slideCard : ''} ${pannable ? styles.slidePannable : ''}`}>
         <LevelHeader
           head={parent ?? { title: doc.title, description: doc.description }}
           parent={parent}
@@ -410,30 +416,33 @@ export function Viewer({ document: doc, editing, actions, typographyTick, view, 
               onChange={text => actions.setDetails(textBlock.id, text)}
             />
           ) : <>
-            {/* The level's 6×6 grid: each block covers the cells its "at" names */}
-            <div
-              ref={gridRef}
-              className={`${styles.grid} ${editing ? styles.gridEditing : ''}`}
-              style={zoom < 1 ? { ...gridStyle, zoom } : gridStyle}
-              {...drag.dropZone}
-            >
-              {editing && <GridCells taken={[...areas.values()]} canAdd={canAdd} onAdd={at => actions.add(parentId, at)} />}
-              {blocks.map(renderCard)}
-              {drop && 'area' in drop && (
-                <div className={`${styles.dropArea} ${drop.ok ? '' : styles.dropAreaBad}`} style={areaStyle(drop.area)} />
-              )}
+            {/* Scrolls sideways at phone width; without a box of its own otherwise */}
+            <div className={`${styles.pan} ${pannable ? styles.panOn : ''}`} data-pan>
+              {/* The level's 6×6 grid: each block covers the cells its "at" names */}
+              <div
+                ref={gridRef}
+                className={`${styles.grid} ${editing ? styles.gridEditing : ''}`}
+                style={zoom < 1 ? { ...gridStyle, zoom } : gridStyle}
+                {...drag.dropZone}
+              >
+                {editing && <GridCells taken={[...areas.values()]} canAdd={canAdd} onAdd={at => actions.add(parentId, at)} />}
+                {blocks.map(renderCard)}
+                {drop && 'area' in drop && (
+                  <div className={`${styles.dropArea} ${drop.ok ? '' : styles.dropAreaBad}`} style={areaStyle(drop.area)} />
+                )}
+              </div>
+
+              {blocks.length === 0 && !editing && <p className={styles.empty}>Nothing here yet</p>}
+
+              <ArrowLayer
+                arrows={arrows}
+                editing={editing}
+                warnings={arrowWarnings}
+                openArrow={openArrow}
+                onOpen={setOpenArrow}
+                titleOf={titleOf}
+              />
             </div>
-
-            {blocks.length === 0 && !editing && <p className={styles.empty}>Nothing here yet</p>}
-
-            <ArrowLayer
-              arrows={arrows}
-              editing={editing}
-              warnings={arrowWarnings}
-              openArrow={openArrow}
-              onOpen={setOpenArrow}
-              titleOf={titleOf}
-            />
 
             {openLink && (
               <LinkPopover

@@ -239,6 +239,13 @@ from them with `--ts-surface`.
   into: "N more inside" when it has children (direct children only), "Read"
   when it has text (`details`). Click anywhere on such a card, text included,
   to open it; selecting text to copy it does not open it.
+- **Figures**: a block with a `figure` (an inline SVG) shows that drawing
+  over the whole card, at any size and in its own proportions, with one line
+  under it: icon, title, description and what the block opens into. One column
+  wide or one row tall, it shows the drawing alone, with the text in the
+  tooltip and for screen readers. The SVG is an image: no scripts, no outside
+  files; `@media (prefers-color-scheme: dark)` inside it follows the viewer's
+  `theme`. While editing, the caption always shows; `shape` is not drawn.
 - **Phones**: the level keeps its structure. Blocks of a third or a half show
   only icon, title and "N more inside"; the gaps between columns narrow.
 

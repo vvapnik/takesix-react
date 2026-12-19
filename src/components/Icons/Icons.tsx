@@ -58,10 +58,18 @@ export function LogoIcon({ size = 24 }: { size?: number }) {
  * shown as an image (a data URL: scripts in it never run).
  */
 export function BlockIcon({ icon, className }: { icon: string; className?: string }) {
-  const text = icon.trim()
-  if (!text.startsWith('<svg')) return <span className={className}>{icon}</span>
+  if (!icon.trim().startsWith('<svg')) return <span className={className}>{icon}</span>
+  return <img className={className} src={svgUrl(icon)} alt="" draggable={false} />
+}
+
+/**
+ * Inline SVG markup as an image address. An image runs no scripts and loads
+ * no outside files, so markup from an untrusted document is safe to show.
+ */
+export function svgUrl(markup: string): string {
+  const text = markup.trim()
   const svg = /\sxmlns=/.test(text.slice(0, text.indexOf('>'))) ? text : text.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')
-  return <img className={className} src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`} alt="" draggable={false} />
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }
 
 /** Two chain links: copy a link */

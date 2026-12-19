@@ -48,6 +48,9 @@
   overflow-y: auto;
 }
 
+/* A journey on screen: the level ends above its controls */
+.takeSix[data-journey] { --ts-pad-bottom: 72px; }
+
 .takeSix[data-theme='dark'] {
   --ts-bg: #0f141b;
   --ts-surface: #18202b;

@@ -412,6 +412,7 @@ export function TakeSix({
       ref={rootRef}
       className={`${styles.takeSix} ${className ?? ''}`}
       data-theme={theme}
+      data-journey={journey ? '' : undefined}
       // Laid out but not shown until styles and fonts are in (see useTypographyReady)
       style={typography.ready ? undefined : { visibility: 'hidden' }}
     >

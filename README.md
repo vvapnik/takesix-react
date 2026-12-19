@@ -118,12 +118,14 @@ addresses.
 A document can hold guided tours, `journeys` (see
 [FORMAT.md](https://github.com/vvapnik/takesix-core/blob/main/FORMAT.md#journeys)).
 While one is on, a floating bar at the bottom shows the step and its caption,
-in every mode, editing included: previous and next, play and pause (each step
-stays its `duration`, 6 seconds by default), and close. Space and → go to the
-next step, ← back, Esc closes. Moving from step to step zooms level by level,
-up to the screen both steps share and down again, as if the reader clicked;
-so do Back and Forward, and any `view` change from outside. Moving around on
-your own pauses the journey.
+in every mode, editing included: previous and next, the list of steps and
+close. The keys are those of any slide show, so a clicker works too: Space, →
+and Page Down go to the next step, ←, Page Up and Backspace back, Esc closes.
+Steps never move on by themselves; a step's `duration` is kept but not used.
+Moving from step to step zooms level by level, up to the screen both steps
+share and down again, as if the reader clicked; so do Back and Forward, and
+any `view` change from outside. Moving around on your own leaves the step
+where it was: the next key goes on from there.
 
 Start a journey from the menu (Journeys) or with the `journey` prop. With
 `syncUrl` the step is in the URL, `#journey=<id>&step=<n>` (from 1), next to
@@ -133,7 +135,8 @@ bar's + button adds the screen on view as a step after the current one, and
 its ⋯ button removes a step, renames the journey or the step's caption, or
 deletes the journey. The stack button lists all steps: click one to show it;
 where the document can be edited, remove a step or drag it to another place
-(or move it with Alt+↑ / Alt+↓). 
+(or move it with Alt+↑ / Alt+↓).
+
 Step `notes` (Markdown) are for the speaker: hidden until the notes button of
 the bar or the N key shows them, and open from then on, step after step. The
 ⋯ button edits them. The audience sees the same screen, so leave them closed

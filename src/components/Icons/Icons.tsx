@@ -106,14 +106,6 @@ export function PreviousIcon() {
   return playerIcon(<><polygon points="19 5 9 12 19 19" /><line x1="5" y1="5" x2="5" y2="19" strokeWidth="2.5" /></>)
 }
 
-export function PlayIcon() {
-  return playerIcon(<polygon points="7 4 20 12 7 20" />)
-}
-
-export function PauseIcon() {
-  return playerIcon(<><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></>)
-}
-
 /** Three dots: more actions */
 export function MoreIcon() {
   return playerIcon(<><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></>)

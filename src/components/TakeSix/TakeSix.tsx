@@ -5,7 +5,6 @@ import {
   addJourneyStep,
   addLink,
   canAddBlock,
-  DEFAULT_STEP_DURATION,
   findJourney,
   formatJourneyAddress,
   parseJourneyAddress,
@@ -178,76 +177,74 @@ export function TakeSix({
   // The journey on screen, if its id is in the document; the step kept in range
   const journey = journeyAddress ? findJourney(doc, journeyAddress.journey) : undefined
   const step = journey ? Math.max(0, Math.min(journeyAddress!.step, journey.steps.length - 1)) : 0
-  const [playing, setPlaying] = useState(false)
   const goToStep = useCallback((index: number) => {
     if (!journey) return
     const target = journey.steps[index]
     if (!target) return
     go(stepView(target), { journey: journey.id, step: index })
   }, [journey, go])
-  const startJourney = useCallback((id: string, play = true) => {
+  // Whether the reader is on their way through the controls with Tab: only then
+  // Space belongs to the control in focus, not to the journey
+  const tabbing = useRef(false)
+  const startJourney = useCallback((id: string) => {
     const steps = findJourney(doc, id)?.steps ?? []
-    setPlaying(play && steps.length > 1)
+    tabbing.current = false
     go(steps[0] ? stepView(steps[0]) : undefined, { journey: id, step: 0 })
   }, [doc, go])
-  const closeJourney = useCallback(() => {
-    setPlaying(false)
-    go(undefined, null)
-  }, [go])
-  // A reader moving on their own pauses the journey, so it does not pull them away
-  const navigate = useCallback((next: ViewAddress) => {
-    setPlaying(false)
-    go(next)
-  }, [go])
+  const closeJourney = useCallback(() => go(undefined, null), [go])
+  const navigate = useCallback((next: ViewAddress) => go(next), [go])
 
-  // The host started a journey or moved it (its own menu): show that step;
-  // a journey started from outside plays, like one started from our menu
+  // The host started a journey or moved it (its own menu): show that step
   useEffect(() => {
     if (!journeyControlled) return
     const was = reportedJourney.current
     reportedJourney.current = journeyProp
-    if (!journeyProp) {
-      setPlaying(false)
-      return
-    }
+    if (!journeyProp) return
     if (was?.journey === journeyProp.journey && was.step === journeyProp.step) return
     const steps = findJourney(doc, journeyProp.journey)?.steps ?? []
     const target = steps[Math.max(0, Math.min(journeyProp.step, steps.length - 1))]
     if (target) go(stepView(target))
-    if (was?.journey !== journeyProp.journey) setPlaying(steps.length > 1)
     // Only a new address from the host counts; the document is read as it is then
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [journeyControlled, journeyProp?.journey, journeyProp?.step])
 
-  // Playing: each step stays its duration, then the next one comes; the last one stops
-  const stepDuration = journey?.steps[step]?.duration ?? DEFAULT_STEP_DURATION
-  useEffect(() => {
-    if (!playing || !journey) return
-    if (step >= journey.steps.length - 1) {
-      setPlaying(false)
-      return
-    }
-    const timer = setTimeout(() => goToStep(step + 1), stepDuration * 1000)
-    return () => clearTimeout(timer)
-  }, [playing, journey, step, stepDuration, goToStep])
-
   // Speaker notes stay hidden until asked for: the audience sees this screen too
   const [notesShown, setNotesShown] = useState(false)
 
-  // Keys while a journey is on: Space and → next, ← back, N notes, Esc closes. Not
-  // while typing or on a control, which handles the key itself.
+  useEffect(() => {
+    const onPointer = () => { tabbing.current = false }
+    const onTab = (e: KeyboardEvent) => { if (e.key === 'Tab') tabbing.current = true }
+    window.addEventListener('pointerdown', onPointer, true)
+    window.addEventListener('keydown', onTab, true)
+    return () => {
+      window.removeEventListener('pointerdown', onPointer, true)
+      window.removeEventListener('keydown', onTab, true)
+    }
+  }, [])
+
+  // Keys while a journey is on, as in any slide show (and on a clicker): Space,
+  // → and Page Down next, ←, Page Up and Backspace back; N notes, Esc closes.
+  // They work after a click on a button, a block or a video too. Not while
+  // typing, in an open menu or while a video fills the screen.
   useEffect(() => {
     if (!journey) return
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
       const target = e.target
-      if (target instanceof Element && target.closest('input, textarea, select, button, a, [contenteditable=""], [contenteditable="true"]')) return
+      if (target instanceof Element && target.closest('input, textarea, select, [role="menu"], [contenteditable=""], [contenteditable="true"]')) return
+      if (document.fullscreenElement instanceof HTMLMediaElement) return
       // With several diagrams on a page, keys belong to the one in focus;
-      // with nothing in focus, to any diagram playing a journey
+      // with nothing in focus, to any diagram with a journey on
       const root = rootRef.current
       if (root && target instanceof Element && target !== document.body && target !== document.documentElement && !e.composedPath().includes(root)) return
-      if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') goToStep(step + 1)
-      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') goToStep(step - 1)
+      if (e.key === ' ') {
+        const control = target instanceof Element ? target.closest<HTMLElement>('button, summary, video, [role="button"]') : null
+        if (control && tabbing.current) return
+        // Else the key's release would press the button that was clicked last
+        control?.blur()
+        goToStep(step + 1)
+      } else if (e.key === 'ArrowRight' || e.key === 'PageDown') goToStep(step + 1)
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') goToStep(step - 1)
       else if ((e.key === 'n' || e.key === 'N') && journey.steps.some(s => s.notes)) setNotesShown(shown => !shown)
       else if (e.key === 'Escape') closeJourney()
       else return
@@ -265,7 +262,6 @@ export function TakeSix({
         const n = (doc.journeys?.length ?? 0) + 1
         const { document: next, journey: created } = addJourney(doc, { title: `Journey ${n}` })
         onChange(next)
-        setPlaying(false)
         go(undefined, { journey: created.id, step: 0 })
       },
     }
@@ -281,7 +277,6 @@ export function TakeSix({
     addStep() {
       const at = journey.steps.length ? step + 1 : 0
       onChange(addJourneyStep(doc, journey.id, viewStep(view), at))
-      setPlaying(false)
       go(undefined, { journey: journey.id, step: at })
     },
     removeStep(index) {
@@ -317,7 +312,6 @@ export function TakeSix({
       onChange(updateJourneyStep(doc, journey.id, step, { ...current, notes: notes.trim() || undefined }))
     },
     remove() {
-      setPlaying(false)
       onChange(removeJourney(doc, journey.id))
       go(undefined, null)
     },
@@ -439,16 +433,10 @@ export function TakeSix({
           <JourneyPanel
             journey={journey}
             step={step}
-            playing={playing}
             describeStep={describeStep}
             onPrevious={() => goToStep(step - 1)}
             onNext={() => goToStep(step + 1)}
-            onGoTo={index => { setPlaying(false); goToStep(index) }}
-            onTogglePlay={() => {
-              // Play from the start when at the end
-              if (!playing && step >= journey.steps.length - 1) goToStep(0)
-              setPlaying(p => !p)
-            }}
+            onGoTo={goToStep}
             notesShown={notesShown}
             onToggleNotes={() => setNotesShown(shown => !shown)}
             onClose={closeJourney}

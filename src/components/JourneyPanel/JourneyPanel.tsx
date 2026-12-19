@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { Journey, JourneyStep } from '@takesix/core'
-import { CrossIcon, GripIcon, MoreIcon, NextIcon, NotesIcon, PauseIcon, PlayIcon, PlusIcon, PreviousIcon, StackIcon } from '../Icons/index.js'
+import { CrossIcon, GripIcon, MoreIcon, NextIcon, NotesIcon, PlusIcon, PreviousIcon, StackIcon } from '../Icons/index.js'
 import { Markdown } from '../Markdown/Markdown.js'
 import styles from './JourneyPanel.module.css'
 
@@ -21,13 +21,11 @@ interface Props {
   journey: Journey
   /** Index of the step on screen, from 0. */
   step: number
-  playing: boolean
   /** What a step shows, for the list of steps: the titles of its blocks. */
   describeStep: (step: JourneyStep) => string
   onPrevious: () => void
   onNext: () => void
   onGoTo: (index: number) => void
-  onTogglePlay: () => void
   /** The notes of the step on screen are open; they stay so from step to step. */
   notesShown: boolean
   onToggleNotes: () => void
@@ -39,7 +37,7 @@ type Popover = 'steps' | 'more' | null
 
 /** Floating controls of the journey on screen, at the bottom of the diagram, in every mode. */
 export function JourneyPanel({
-  journey, step, playing, describeStep, onPrevious, onNext, onGoTo, onTogglePlay, notesShown, onToggleNotes, onClose, authoring,
+  journey, step, describeStep, onPrevious, onNext, onGoTo, notesShown, onToggleNotes, onClose, authoring,
 }: Props) {
   const count = journey.steps.length
   const current = journey.steps[step]
@@ -129,7 +127,7 @@ export function JourneyPanel({
       )}
 
       <div className={styles.bar}>
-        <button type="button" className={styles.button} aria-label="Previous step" title="Previous step (←)" disabled={step <= 0} onClick={onPrevious}>
+        <button type="button" className={styles.button} aria-label="Previous step" title="Previous step (←, Backspace)" disabled={step <= 0} onClick={onPrevious}>
           <PreviousIcon />
         </button>
         <div className={styles.caption} aria-live="polite">
@@ -138,17 +136,6 @@ export function JourneyPanel({
         </div>
         <button type="button" className={styles.button} aria-label="Next step" title="Next step (Space, →)" disabled={step >= count - 1} onClick={onNext}>
           <NextIcon />
-        </button>
-        <button
-          type="button"
-          className={styles.button}
-          aria-label={playing ? 'Pause' : 'Play'}
-          title={playing ? 'Pause' : 'Play: the steps move on by themselves'}
-          disabled={count < 2}
-          aria-pressed={playing}
-          onClick={onTogglePlay}
-        >
-          {playing ? <PauseIcon /> : <PlayIcon />}
         </button>
         <span className={styles.divider} aria-hidden="true" />
         {authoring && (

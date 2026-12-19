@@ -1,7 +1,7 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { TakeSixDocument } from '@takesix/core'
 import { TakeSix } from '../../index.js'
 
@@ -44,7 +44,6 @@ function setHash(hash: string) {
 beforeEach(() => setHash(''))
 afterEach(() => {
   setHash('')
-  vi.useRealTimers()
 })
 
 async function startTour() {
@@ -84,7 +83,6 @@ describe('journeys', () => {
 
   it('steps with the buttons and the keys, writing the step into the URL', async () => {
     const user = await startTour()
-    await user.click(screen.getByRole('button', { name: 'Pause' }))
     await user.click(screen.getByRole('button', { name: 'Next step' }))
     expect(heading()).toBe('API')
     expect(window.location.hash).toBe('#in=api&journey=tour&step=2')
@@ -100,21 +98,31 @@ describe('journeys', () => {
     expect(window.location.hash).toBe('#in=api')
   })
 
-  it('plays on a timer and pauses', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-    render(<TakeSix document={tourDoc()} menu syncUrl />)
-    await user.click(screen.getByRole('button', { name: 'TakeSix menu' }))
-    await user.click(screen.getByRole('menuitemradio', { name: /^Tour/ }))
-    // Overview has no duration: the default 6 s
-    act(() => { vi.advanceTimersByTime(5900) })
+  it('takes the keys after a click on a button, and never moves on its own', async () => {
+    const user = await startTour()
+    expect(screen.queryByRole('button', { name: /Play|Pause/ })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Next step' }))
+    expect(count()).toBe('2 / 3The API')
+    // Space moves one step: the button clicked before is not pressed again
+    await user.keyboard(' ')
+    expect(count()).toBe('3 / 3Storage')
+    await user.keyboard('{ArrowLeft}')
+    expect(count()).toBe('2 / 3The API')
+    await user.keyboard('{Backspace}')
     expect(count()).toBe('1 / 3Overview')
-    act(() => { vi.advanceTimersByTime(200) })
+    await user.keyboard('{ArrowRight}')
     expect(count()).toBe('2 / 3The API')
-    await user.click(screen.getByRole('button', { name: 'Pause' }))
-    act(() => { vi.advanceTimersByTime(10000) })
+  })
+
+  it('leaves Space to a control reached with Tab', async () => {
+    const user = await startTour()
+    await user.tab()
+    screen.getByRole('button', { name: 'All steps' }).focus()
+    await user.keyboard(' ')
+    expect(count()).toBe('1 / 3Overview')
+    expect(screen.getByRole('group', { name: 'All steps' })).toBeTruthy()
+    await user.keyboard('{ArrowRight}')
     expect(count()).toBe('2 / 3The API')
-    expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy()
   })
 
   it('reopens on the step in the URL', () => {
@@ -234,7 +242,6 @@ describe('the list of steps', () => {
     render(<Host onDoc={d => { latest = d }} />)
     await user.click(screen.getByRole('button', { name: 'TakeSix menu' }))
     await user.click(screen.getByRole('menuitemradio', { name: /^Tour/ }))
-    await user.click(screen.getByRole('button', { name: 'Pause' }))
     await user.click(screen.getByRole('button', { name: 'All steps' }))
     return { user, doc: () => latest }
   }

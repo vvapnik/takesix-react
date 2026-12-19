@@ -66,8 +66,12 @@
   margin: 0 auto;
   border-radius: 8px;
 }
+/* A video as large as fits in its own proportions, so no black bars beside
+   it; 16:9 until they are known (Markdown.tsx) */
 .body figure > video {
-  width: 100%;
+  width: min(100%, 65vh * var(--ts-video-ratio, 16 / 9));
+  aspect-ratio: var(--ts-video-ratio, 16 / 9);
+  max-height: none;
   background: #000;
 }
 /* A player keeps 16:9 and fits the screen's height */

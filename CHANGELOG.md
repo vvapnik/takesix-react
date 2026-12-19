@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.0](https://github.com/vvapnik/takesix-react/compare/v1.7.0...v1.8.0) (2026-12-19)
+
+
+### Features
+
+* **viewer:** scroll levels with figures on phones ([2ba6f3e](https://github.com/vvapnik/takesix-react/commit/2ba6f3e88535cf0025d9537ac9f06fee86878944))
+* **viewer:** scroll levels with figures on phones ([7f3c3c5](https://github.com/vvapnik/takesix-react/commit/7f3c3c56df7c866054188d99636c238c9b97d083))
+
 ## [1.7.0](https://github.com/vvapnik/takesix-react/compare/v1.6.0...v1.7.0) (2026-12-19)
 
 

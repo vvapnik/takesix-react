@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { Journey, JourneyStep } from '@takesix/core'
-import { CrossIcon, GripIcon, MoreIcon, NextIcon, PauseIcon, PlayIcon, PlusIcon, PreviousIcon, StackIcon } from '../Icons/index.js'
+import { CrossIcon, GripIcon, MoreIcon, NextIcon, NotesIcon, PauseIcon, PlayIcon, PlusIcon, PreviousIcon, StackIcon } from '../Icons/index.js'
+import { Markdown } from '../Markdown/Markdown.js'
 import styles from './JourneyPanel.module.css'
 
 /** Changes to the journey on screen; only where the document can be edited. */
@@ -12,6 +13,7 @@ export interface JourneyAuthoring {
   moveStep: (from: number, to: number) => void
   rename: (title: string) => void
   setLabel: (label: string) => void
+  setNotes: (notes: string) => void
   remove: () => void
 }
 
@@ -26,6 +28,9 @@ interface Props {
   onNext: () => void
   onGoTo: (index: number) => void
   onTogglePlay: () => void
+  /** The notes of the step on screen are open; they stay so from step to step. */
+  notesShown: boolean
+  onToggleNotes: () => void
   onClose: () => void
   authoring?: JourneyAuthoring
 }
@@ -34,13 +39,15 @@ type Popover = 'steps' | 'more' | null
 
 /** Floating controls of the journey on screen, at the bottom of the diagram, in every mode. */
 export function JourneyPanel({
-  journey, step, playing, describeStep, onPrevious, onNext, onGoTo, onTogglePlay, onClose, authoring,
+  journey, step, playing, describeStep, onPrevious, onNext, onGoTo, onTogglePlay, notesShown, onToggleNotes, onClose, authoring,
 }: Props) {
   const count = journey.steps.length
   const current = journey.steps[step]
   const [open, setOpen] = useState<Popover>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const popoverId = useId()
+  const notesId = useId()
+  const hasNotes = journey.steps.some(s => s.notes)
   const toggle = (which: Exclude<Popover, null>) => setOpen(o => (o === which ? null : which))
 
   // A popover closes on Escape and on a click outside
@@ -58,6 +65,12 @@ export function JourneyPanel({
 
   return (
     <div ref={rootRef} className={styles.root} role="toolbar" aria-label={`Journey: ${journey.title}`} data-journey-panel="">
+      {notesShown && hasNotes && !open && (
+        <div id={notesId} className={`${styles.popover} ${styles.notes}`} role="region" aria-label="Notes" tabIndex={0}>
+          {current?.notes ? <Markdown source={current.notes} /> : <p className={styles.noNotes}>No notes for this step</p>}
+        </div>
+      )}
+
       {open === 'steps' && (
         <StepList
           id={popoverId}
@@ -89,6 +102,18 @@ export function JourneyPanel({
                 placeholder="Shown with this step"
                 onBlur={e => authoring.setLabel(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
+              />
+            </label>
+          )}
+          {current && (
+            <label className={styles.field}>
+              <span>Notes (Markdown)</span>
+              <textarea
+                key={`notes-${journey.id}-${step}`}
+                rows={4}
+                defaultValue={current.notes ?? ''}
+                placeholder="What to say"
+                onBlur={e => authoring.setNotes(e.target.value)}
               />
             </label>
           )}
@@ -148,6 +173,19 @@ export function JourneyPanel({
         >
           <StackIcon />
         </button>
+        {hasNotes && (
+          <button
+            type="button"
+            className={styles.button}
+            aria-label="Notes"
+            title="Notes (N)"
+            aria-expanded={notesShown}
+            aria-controls={notesShown && !open ? notesId : undefined}
+            onClick={() => { setOpen(null); onToggleNotes() }}
+          >
+            <NotesIcon />
+          </button>
+        )}
         {authoring && (
           <button
             type="button"

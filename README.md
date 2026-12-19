@@ -133,8 +133,11 @@ bar's + button adds the screen on view as a step after the current one, and
 its ⋯ button removes a step, renames the journey or the step's caption, or
 deletes the journey. The stack button lists all steps: click one to show it;
 where the document can be edited, remove a step or drag it to another place
-(or move it with Alt+↑ / Alt+↓). Step `notes` are
-kept but not shown.
+(or move it with Alt+↑ / Alt+↓). 
+Step `notes` (Markdown) are for the speaker: hidden until the notes button of
+the bar or the N key shows them, and open from then on, step after step. The
+⋯ button edits them. The audience sees the same screen, so leave them closed
+when presenting on a shared one.
 
 ### Menu
 

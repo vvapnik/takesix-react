@@ -231,7 +231,10 @@ export function TakeSix({
     return () => clearTimeout(timer)
   }, [playing, journey, step, stepDuration, goToStep])
 
-  // Keys while a journey is on: Space and → next, ← back, Esc closes. Not
+  // Speaker notes stay hidden until asked for: the audience sees this screen too
+  const [notesShown, setNotesShown] = useState(false)
+
+  // Keys while a journey is on: Space and → next, ← back, N notes, Esc closes. Not
   // while typing or on a control, which handles the key itself.
   useEffect(() => {
     if (!journey) return
@@ -245,6 +248,7 @@ export function TakeSix({
       if (root && target instanceof Element && target !== document.body && target !== document.documentElement && !e.composedPath().includes(root)) return
       if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') goToStep(step + 1)
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') goToStep(step - 1)
+      else if ((e.key === 'n' || e.key === 'N') && journey.steps.some(s => s.notes)) setNotesShown(shown => !shown)
       else if (e.key === 'Escape') closeJourney()
       else return
       e.preventDefault()
@@ -306,6 +310,11 @@ export function TakeSix({
       const current = journey.steps[step]
       if (!current || (current.label ?? '') === label.trim()) return
       onChange(updateJourneyStep(doc, journey.id, step, { ...current, label: label.trim() || undefined }))
+    },
+    setNotes: notes => {
+      const current = journey.steps[step]
+      if (!current || (current.notes ?? '') === notes.trim()) return
+      onChange(updateJourneyStep(doc, journey.id, step, { ...current, notes: notes.trim() || undefined }))
     },
     remove() {
       setPlaying(false)
@@ -426,6 +435,26 @@ export function TakeSix({
           onNavigate={navigate}
           onCopyLink={copyLink}
         />
+        {journey && (
+          <JourneyPanel
+            journey={journey}
+            step={step}
+            playing={playing}
+            describeStep={describeStep}
+            onPrevious={() => goToStep(step - 1)}
+            onNext={() => goToStep(step + 1)}
+            onGoTo={index => { setPlaying(false); goToStep(index) }}
+            onTogglePlay={() => {
+              // Play from the start when at the end
+              if (!playing && step >= journey.steps.length - 1) goToStep(0)
+              setPlaying(p => !p)
+            }}
+            notesShown={notesShown}
+            onToggleNotes={() => setNotesShown(shown => !shown)}
+            onClose={closeJourney}
+            authoring={authoring}
+          />
+        )}
       </MediaBaseContext.Provider>
       {menu && !editing && (
         <Menu
@@ -434,24 +463,6 @@ export function TakeSix({
           view={view}
           onCopyLink={() => copyLink(view)}
           journeys={{ active: journey?.id, onStart: startJourney, onCreate: journeyActions?.create }}
-        />
-      )}
-      {journey && (
-        <JourneyPanel
-          journey={journey}
-          step={step}
-          playing={playing}
-          describeStep={describeStep}
-          onPrevious={() => goToStep(step - 1)}
-          onNext={() => goToStep(step + 1)}
-          onGoTo={index => { setPlaying(false); goToStep(index) }}
-          onTogglePlay={() => {
-            // Play from the start when at the end
-            if (!playing && step >= journey.steps.length - 1) goToStep(0)
-            setPlaying(p => !p)
-          }}
-          onClose={closeJourney}
-          authoring={authoring}
         />
       )}
     </div>

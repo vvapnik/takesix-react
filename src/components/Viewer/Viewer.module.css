@@ -374,6 +374,54 @@
   }
 }
 
+/* Around the grid and its arrows; no box of its own, except below */
+.pan { display: contents; }
+
+/* Phone width, viewing a level with drawings: shrunk, a drawing and its text
+   cannot be read. The level keeps its layout at a readable size instead and
+   scrolls: sideways here, down with the whole TakeSix. */
+@container ts-level (max-width: 560px) {
+  .panOn {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    position: relative;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    /* to the edges of the screen, so a cut card shows there is more; the
+       first one starts in line with the title */
+    --ts-pan-bleed: var(--ts-pad-x, 0px);
+    margin: -12px calc(-1 * var(--ts-pan-bleed)) 0;
+    /* room for arrows around the blocks, shadows and the highlight ring */
+    padding: 12px max(28px, var(--ts-pan-bleed)) 20px;
+    /* A shade at an edge with more behind it, where phones show no scrollbar
+       and no card is cut. The covers move with the content and hide the shade
+       at its ends. */
+    --ts-pan-bg: var(--ts-bg);
+    --ts-pan-shade: color-mix(in srgb, var(--ts-text) 22%, transparent);
+    background:
+      linear-gradient(to right, var(--ts-pan-bg) 50%, transparent) left / 32px 100% no-repeat local,
+      linear-gradient(to left, var(--ts-pan-bg) 50%, transparent) right / 32px 100% no-repeat local,
+      linear-gradient(to right, var(--ts-pan-shade), transparent) left / 14px 100% no-repeat scroll,
+      linear-gradient(to left, var(--ts-pan-shade), transparent) right / 14px 100% no-repeat scroll;
+  }
+  .gridAreaNested > .panOn {
+    --ts-pan-bleed: 8px;
+    --ts-pan-bg: var(--ts-sunken);
+    margin-block: -8px;
+  }
+  .panOn > .grid:not(.gridEditing) {
+    width: max(100%, calc(var(--ts-used-cols) * 96px + 5 * 16px));
+    margin: 0;
+    align-self: flex-start;
+  }
+}
+
+/* An opened block gives its drawings more of a phone's width */
+@media (max-width: 560px) {
+  .slideCard.slidePannable { margin-inline: calc(12px - var(--ts-pad-x, 12px)); }
+}
+
 /* Edit mode: the cells of the grid, behind the cards */
 .cell {
   border: 1px dashed var(--ts-divider);

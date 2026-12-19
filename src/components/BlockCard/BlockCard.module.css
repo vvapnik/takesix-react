@@ -758,16 +758,16 @@ img.icon { width: 1em; height: 1em; }
     grid-column: 1 / -1;
     padding: 0 8px 6px;
   }
-  .card[data-figure]:not(.cardEditing) .description { display: none; }
-  .card[data-figure]:not(.cardEditing) .title { white-space: normal; font-size: 0.75rem; }
+  .card[data-figure]:not(.cardEditing) .title { white-space: normal; font-size: 0.875rem; }
   .card[data-figure] .inside { white-space: nowrap; }
-  /* Rows take their content's height, which a drawing has none of */
+  /* Rows take their content's height, which a drawing has none of: its
+     proportions give it */
   .card[data-figure]:not(.cardEditing) .figure::before {
     content: '';
     display: block;
-    padding-top: 62%;
+    padding-top: var(--ts-figure-height, 62%);
   }
-  .card[data-figure='bare']:not(.cardEditing) .figure::before { padding-top: 100%; }
+  .card[data-figure='bare']:not(.cardEditing) .figure::before { padding-top: var(--ts-figure-height, 100%); }
 }
 
 /* Link to the block: viewing only, shown on hover or focus like the edit controls */

@@ -45,12 +45,15 @@ export function clampDescription(text: HTMLElement) {
  * viewing and editing, so nothing moves between the modes. Empty rows keep
  * their place, below the blocks too, so a level can sit in the middle. Phones (viewing
  * only) get a compact grid instead: the rows in use, as tall as their
- * content, and empty columns and rows shrunk away (see .grid).
+ * content, and empty columns and rows shrunk away (see .grid); with drawings
+ * the columns in use (`--ts-used-cols`) also keep a readable width (see .pan).
  */
 export function gridStyle(areas: Map<string, Area>, editing: boolean): React.CSSProperties {
   const usedRows = Math.max(0, ...[...areas.values()].map(a => a.row + a.height))
   const covered = (test: (a: Area) => boolean) => [...areas.values()].some(test)
+  const usedCols = Array.from({ length: GRID_SIZE }, (_, c) => c).filter(c => covered(a => a.col <= c && c < a.col + a.width)).length
   return {
+    '--ts-used-cols': usedCols,
     gridTemplateColumns: editing
       ? `repeat(${GRID_SIZE}, minmax(0, 1fr))`
       : Array.from({ length: GRID_SIZE }, (_, c) =>

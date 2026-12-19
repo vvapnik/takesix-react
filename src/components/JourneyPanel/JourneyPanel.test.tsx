@@ -63,6 +63,25 @@ describe('journeys', () => {
     expect(panel()).toBeTruthy()
   })
 
+  it('shows the notes of a step on request and keeps them open', async () => {
+    const user = userEvent.setup()
+    const doc = tourDoc()
+    doc.journeys![0]!.steps[0]!.notes = 'Say **hello**'
+    doc.journeys![0]!.steps[1]!.notes = 'The only way in'
+    const { container } = render(<TakeSix document={doc} journey={{ journey: 'tour', step: 0 }} onJourneyChange={() => {}} />)
+    expect(container.querySelector('[data-journey]')).toBeTruthy()
+    expect(screen.queryByRole('region', { name: 'Notes' })).toBeNull()
+    fireEvent.keyDown(window, { key: 'n' })
+    expect(screen.getByRole('region', { name: 'Notes' }).querySelector('strong')!.textContent).toBe('hello')
+    await user.click(screen.getByRole('button', { name: 'Notes' }))
+    expect(screen.queryByRole('region', { name: 'Notes' })).toBeNull()
+  })
+
+  it('has no notes button without notes', async () => {
+    await startTour()
+    expect(screen.queryByRole('button', { name: 'Notes' })).toBeNull()
+  })
+
   it('steps with the buttons and the keys, writing the step into the URL', async () => {
     const user = await startTour()
     await user.click(screen.getByRole('button', { name: 'Pause' }))

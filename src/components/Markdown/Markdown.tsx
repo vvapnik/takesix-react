@@ -123,7 +123,18 @@ function Media({ caption, url }: { caption: string; url: string }) {
           {!src.startsWith('data:') && <> · <a href={src} target="_blank" rel="noopener noreferrer">open</a></>}
         </div>
       ) : kind === 'video' ? (
-        <video src={src} controls preload="metadata" playsInline aria-label={caption || undefined} onError={() => setFailed(true)} />
+        <video
+          src={src}
+          controls
+          preload="metadata"
+          playsInline
+          aria-label={caption || undefined}
+          onLoadedMetadata={e => {
+            const { videoWidth, videoHeight, style } = e.currentTarget
+            if (videoWidth && videoHeight) style.setProperty('--ts-video-ratio', String(videoWidth / videoHeight))
+          }}
+          onError={() => setFailed(true)}
+        />
       ) : kind === 'image' ? (
         <img src={src} alt={caption} loading="lazy" onError={() => setFailed(true)} />
       ) : (

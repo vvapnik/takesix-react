@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.0](https://github.com/vvapnik/takesix-react/compare/v1.5.0...v1.6.0) (2026-12-19)
+
+
+### Features
+
+* **viewer:** show a block's figure over the whole card ([2489c6b](https://github.com/vvapnik/takesix-react/commit/2489c6bd5680ab72706fdba64c29d6a920f959c5))
+* **viewer:** show a block's figure over the whole card ([6bcd019](https://github.com/vvapnik/takesix-react/commit/6bcd019f3b8f00ec294e27babcee1ae80e3ee98c))
+
 ## [1.5.0](https://github.com/vvapnik/takesix-react/compare/v1.4.1...v1.5.0) (2026-12-18)
 
 

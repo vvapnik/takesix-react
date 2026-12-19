@@ -700,13 +700,16 @@ img.icon { width: 1em; height: 1em; }
   gap: 8px;
 }
 .card[data-figure] .title {
-  flex: 0 1 auto;
+  /* Not shrunk along with the description: even a thousandth of a pixel less
+     would cost the title its last letters. Cut only when longer than the line */
+  flex: 0 0 auto;
+  max-width: 100%;
   margin: 0;
   font-size: 0.875rem;
 }
 .card[data-figure] .description {
-  /* the description gives way first, then the title */
-  flex: 0 1000 auto;
+  /* takes what the title leaves */
+  flex: 0 1 auto;
 }
 .card[data-figure] :is(.title, .description) {
   min-width: 0;
